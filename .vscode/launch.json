@@ -1,0 +1,89 @@
+{
+  // Run and Debug panel (Ctrl+Shift+D). Pick a configuration and press F5.
+  // Recommended: "Full stack (Docker DBs): API + 2 workers + dashboard".
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API (Docker Postgres + Redis)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "DATABASE_URL": "postgresql+asyncpg://scheduler:scheduler@localhost:5432/scheduler",
+        "REDIS_URL": "redis://localhost:6379/0"
+      },
+      "preLaunchTask": "Docker: start Postgres + Redis",
+      "justMyCode": true
+    },
+    {
+      "name": "Worker 1",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.worker",
+      "args": ["--concurrency", "4"],
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "DATABASE_URL": "postgresql+asyncpg://scheduler:scheduler@localhost:5432/scheduler",
+        "REDIS_URL": "redis://localhost:6379/0"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Worker 2",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "app.worker",
+      "args": ["--concurrency", "2"],
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "DATABASE_URL": "postgresql+asyncpg://scheduler:scheduler@localhost:5432/scheduler",
+        "REDIS_URL": "redis://localhost:6379/0"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Dashboard (Vite dev server)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/frontend"
+    },
+    {
+      "name": "API demo (no Docker: SQLite + in-memory Redis + built-in worker)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "DATABASE_URL": "sqlite+aiosqlite:///./demo.db",
+        "REDIS_URL": "fakeredis://",
+        "EMBEDDED_WORKERS": "4"
+      },
+      "justMyCode": true
+    },
+    {
+      "name": "Tests (pytest)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["-v"],
+      "cwd": "${workspaceFolder}/backend",
+      "justMyCode": false
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full stack (Docker DBs): API + 2 workers + dashboard",
+      "configurations": ["API (Docker Postgres + Redis)", "Worker 1", "Worker 2", "Dashboard (Vite dev server)"],
+      "stopAll": true
+    },
+    {
+      "name": "Demo without Docker: API + dashboard",
+      "configurations": ["API demo (no Docker: SQLite + in-memory Redis + built-in worker)", "Dashboard (Vite dev server)"],
+      "stopAll": true
+    }
+  ]
+}

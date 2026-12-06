@@ -1,0 +1,59 @@
+{
+  // Run with: Terminal → Run Task…
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: Python environment",
+      "detail": "Create .venv and install backend dependencies (run once)",
+      "type": "shell",
+      "command": "python -m venv .venv; .venv\\Scripts\\python -m pip install --upgrade pip; .venv\\Scripts\\python -m pip install -r backend/requirements-dev.txt",
+      "osx": { "command": "python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r backend/requirements-dev.txt" },
+      "linux": { "command": "python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r backend/requirements-dev.txt" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: dashboard dependencies",
+      "detail": "npm install in frontend/ (run once)",
+      "type": "shell",
+      "command": "npm install",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: start Postgres + Redis",
+      "detail": "Starts only the databases; waits until they are healthy",
+      "type": "shell",
+      "command": "docker compose up -d --wait postgres redis",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: run full stack",
+      "detail": "Everything in containers: dashboard on :3000, API on :8000, 2 workers",
+      "type": "shell",
+      "command": "docker compose up --build",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: stop everything",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: backend",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m pytest -v",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint: ruff",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} -m ruff check .",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "problemMatcher": []
+    }
+  ]
+}
